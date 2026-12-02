@@ -171,3 +171,17 @@ function updateNet() {
 addEventListener('online', updateNet);
 addEventListener('offline', updateNet);
 updateNet();
+
+// Build 27: Auto-indent on Enter
+pad.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+  const start = pad.selectionStart;
+  const lineStart = pad.value.lastIndexOf('\n', start - 1) + 1;
+  const line = pad.value.slice(lineStart, start);
+  const indent = (line.match(/^[ \t]*/) || [''])[0];
+  const extra = /[{(:]$/.test(line.trimEnd()) ? '  ' : '';
+  if (!indent && !extra) return;
+  e.preventDefault();
+  pad.setRangeText('\n' + indent + extra, start, pad.selectionEnd, 'end');
+  pad.dispatchEvent(new Event('input'));
+});
