@@ -4,7 +4,7 @@ A local-first developer scratchpad. Open source, no account, no server. Your not
 
 Built with plain HTML, CSS, and JavaScript. No frameworks, no build step.
 
-> Current build: Feature 22 of 22
+> Current build: Feature 25 of 28
 
 ## Features
 
@@ -34,6 +34,7 @@ Built with plain HTML, CSS, and JavaScript. No frameworks, no build step.
 ### Interface
 - Landing page with project overview and a live try-it editor, responsive layout
 - Dark and light theme toggle
+- Focus mode hides the page and sidebar so only the editor remains (Esc to exit)
 - Theme choice is remembered between visits
 - Keyboard shortcuts: `Alt+N` for a new note, `Ctrl+S` to download the current note
 - Online and offline badge (LocalPad works offline too)
