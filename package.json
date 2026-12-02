@@ -1,0 +1,12 @@
+{
+  "name": "localpad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LocalPad - local-first developer scratchpad (tests only; the app itself has no build step)",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}
