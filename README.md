@@ -4,7 +4,7 @@ A local-first developer scratchpad. Open source, no account, no server. Your not
 
 Built with plain HTML, CSS, and JavaScript. No frameworks, no build step.
 
-> Current build: Feature 22 of 22
+> Current build: Feature 28 of 28
 
 ## Features
 
@@ -13,6 +13,7 @@ Built with plain HTML, CSS, and JavaScript. No frameworks, no build step.
 - Save status indicator ("Saving..." and "Saved locally")
 - Live word and character count
 - Tab key inserts spaces instead of leaving the editor
+- Toggle line comments with `Ctrl+/` using the note's language
 - Font size controls (A- and A+), remembered between visits
 - Last edited time shown for each note
 
