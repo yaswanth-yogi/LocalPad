@@ -37,6 +37,21 @@ body[data-theme=dark] #list li.active{color:#0f1419}
 
 #search{width:100%}
 
+#sort{width:100%}
+
 #net{font-size:.8rem}
 #net.ok{color:#1a7f37}
 #net.off{color:#b42318}
+
+body.focus .top,body.focus .cards,body.focus main>h2,body.focus footer,body.focus .side{display:none}
+body.focus main{max-width:1200px}
+body.focus .app{grid-template-columns:1fr}
+body.focus #pad{min-height:75vh}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 12px;border-radius:0 0 6px 0;z-index:10}
+.skip:focus{left:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#pad:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

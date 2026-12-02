@@ -12,7 +12,10 @@ Built with plain HTML, CSS, and JavaScript. No frameworks, no build step.
 - Autosave to the browser (localStorage) as you type
 - Save status indicator ("Saving..." and "Saved locally")
 - Live word and character count
+- Cursor position (line and column) in the status bar
 - Tab key inserts spaces instead of leaving the editor
+- Toggle line comments with `Ctrl+/` using the note's language
+- Auto-indent keeps the current indentation on Enter, and adds a level after `{`, `(`, or `:`
 - Font size controls (A- and A+), remembered between visits
 - Last edited time shown for each note
 
@@ -21,7 +24,9 @@ Built with plain HTML, CSS, and JavaScript. No frameworks, no build step.
 - Click a note to switch to it
 - Delete notes with a confirmation prompt
 - Editable note title
+- Duplicate a note into an editable copy
 - Search notes by title or content
+- Sort notes by manual order, last edited, title, or newest
 - Language selector per note (Plain text, JavaScript, Python, SQL, JSON, Shell, HTML)
 - Pin notes to the top of the list
 
@@ -34,6 +39,7 @@ Built with plain HTML, CSS, and JavaScript. No frameworks, no build step.
 ### Interface
 - Landing page with project overview and a live try-it editor, responsive layout
 - Dark and light theme toggle
+- Focus mode hides the page and sidebar so only the editor remains (Esc to exit)
 - Theme choice is remembered between visits
 - Keyboard shortcuts: `Alt+N` for a new note, `Ctrl+S` to download the current note
 - Online and offline badge (LocalPad works offline too)

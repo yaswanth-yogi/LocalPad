@@ -7,10 +7,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#pad">Skip to editor</a>
 <header class="top">
   <h1>LocalPad</h1>
   <p class="tag">An open-source, local-first scratchpad for developers. Your notes never leave your browser.</p>
-  <nav class="nav"><button id="theme">Dark</button><button id="exportAll">Export all</button><button id="importBtn">Import</button><input type="file" id="importFile" accept=".json" hidden><span id="net"></span></nav>
+  <nav class="nav" aria-label="LocalPad actions"><button id="theme">Dark</button><button id="exportAll">Export all</button><button id="importBtn">Import</button><input type="file" id="importFile" accept=".json" hidden><span id="net"></span></nav>
 </header>
 <main>
   <section class="cards">
@@ -19,11 +20,11 @@
     <div class="card"><h3>Open source</h3><p>MIT licensed. Fork it, change it, ship it.</p></div>
   </section>
   <h2>Try it now</h2>
-  <section class="app"><aside class="side"><button id="newNote">+ New note</button><input id="search" placeholder="Search notes"><ul id="list"></ul></aside>
+  <section class="app"><aside class="side" aria-label="Notes"><button id="newNote">+ New note</button><label class="sr-only" for="search">Search notes</label><input id="search" type="search" placeholder="Search notes"><select id="sort" title="Sort notes"><option value="manual">Manual order</option><option value="edited">Last edited</option><option value="title">Title A-Z</option><option value="newest">Newest first</option></select><ul id="list" aria-label="Notes list"></ul></aside>
     <div class="editor">
-      <div class="toolbar"><button id="delNote">Delete</button><input id="title" placeholder="Note title"><select id="lang"><option value="text">Plain text</option><option value="js">JavaScript</option><option value="py">Python</option><option value="sql">SQL</option><option value="json">JSON</option><option value="sh">Shell</option><option value="html">HTML</option></select><button id="copy">Copy</button><button id="download">Download</button><button id="pin">Pin</button><button id="fontDown">A-</button><button id="fontUp">A+</button></div>
-      <textarea id="pad" spellcheck="false" placeholder="Paste a snippet, jot down a command, or write a thought..."></textarea>
-      <div class="status"><span id="saveState">Saved locally</span><span id="count">0 words, 0 chars</span><span>Alt+N new note, Ctrl+S download</span><span id="edited"></span></div>
+      <div class="toolbar"><button id="delNote">Delete</button><button id="dupNote" title="Duplicate this note">Duplicate</button><label class="sr-only" for="title">Note title</label><input id="title" placeholder="Note title" aria-label="Note title"><label class="sr-only" for="lang">Note language</label><select id="lang" aria-label="Note language"><option value="text">Plain text</option><option value="js">JavaScript</option><option value="py">Python</option><option value="sql">SQL</option><option value="json">JSON</option><option value="sh">Shell</option><option value="html">HTML</option></select><button id="copy">Copy</button><button id="download">Download</button><button id="pin">Pin</button><button id="fontDown">A-</button><button id="fontUp">A+</button><button id="focus" aria-pressed="false" title="Focus mode (Esc to exit)">Focus</button></div>
+      <textarea id="pad" aria-label="Note body" spellcheck="false" placeholder="Paste a snippet, jot down a command, or write a thought..."></textarea>
+      <div class="status"><span id="saveState" role="status" aria-live="polite">Saved locally</span><span id="count">0 words, 0 chars</span><span>Alt+N new note, Ctrl+S download</span><span id="edited"></span><span id="cursor">Ln 1, Col 1</span></div>
     </div>
   </section>
 </main>

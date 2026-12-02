@@ -38,7 +38,7 @@ const list = document.getElementById('list');
 function renderList() {
   list.innerHTML = '';
   const q = document.getElementById('search').value.toLowerCase();
-  [...notes].sort((a, b) => !!b.pinned - !!a.pinned).filter(n => (n.title + n.body).toLowerCase().includes(q)).forEach(n => {
+  sortedNotes().filter(n => (n.title + n.body).toLowerCase().includes(q)).forEach(n => {
     const li = document.createElement('li');
     li.textContent = (n.pinned ? '\u2605 ' : '') + (n.title || 'Untitled');
     if (n === current) li.className = 'active';
@@ -123,11 +123,29 @@ document.getElementById('exportAll').onclick = () =>
 // Build 17: Import notes from JSON
 const importFile = document.getElementById('importFile');
 document.getElementById('importBtn').onclick = () => importFile.click();
+const IMPORT_LANGS = ['text', 'js', 'py', 'sql', 'json', 'sh', 'html'];
+function sanitizeNote(item, index) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+  if (typeof item.title !== 'string' || typeof item.body !== 'string') return null;
+  const note = {
+    id: Number.isFinite(item.id) ? item.id : Date.now() + index,
+    title: item.title.slice(0, 200),
+    body: item.body
+  };
+  if (typeof item.lang === 'string' && IMPORT_LANGS.includes(item.lang)) note.lang = item.lang;
+  if (item.pinned === true) note.pinned = true;
+  if (Number.isFinite(item.updated)) note.updated = item.updated;
+  return note;
+}
 importFile.onchange = async () => {
   try {
     const data = JSON.parse(await importFile.files[0].text());
     if (!Array.isArray(data)) throw new Error('bad file');
-    notes = data.concat(notes); save(); openNote(notes[0]);
+    const cleaned = data.map(sanitizeNote).filter(Boolean);
+    if (!cleaned.length) throw new Error('no valid notes');
+    const skipped = data.length - cleaned.length;
+    notes = cleaned.concat(notes); save(); openNote(notes[0]);
+    if (skipped) alert(`Imported ${cleaned.length} note(s). Skipped ${skipped} invalid entr${skipped === 1 ? 'y' : 'ies'}.`);
   } catch { alert('This is not a valid LocalPad backup file.'); }
   importFile.value = '';
 };
@@ -171,3 +189,96 @@ function updateNet() {
 addEventListener('online', updateNet);
 addEventListener('offline', updateNet);
 updateNet();
+
+// Build 23: Duplicate note
+document.getElementById('dupNote').onclick = () => {
+  const copy = {
+    id: Date.now(),
+    title: (current.title || 'Untitled') + ' copy',
+    body: current.body,
+    lang: current.lang || 'text',
+    updated: Date.now()
+  };
+  notes.splice(notes.indexOf(current) + 1, 0, copy);
+  save(); openNote(copy);
+};
+
+// Build 24: Sort notes
+const sortSel = document.getElementById('sort');
+sortSel.value = localStorage.getItem('localpad.sort') || 'manual';
+function sortedNotes() {
+  const mode = document.getElementById('sort').value;
+  const arr = [...notes];
+  if (mode === 'edited') arr.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  if (mode === 'title') arr.sort((a, b) => (a.title || 'Untitled').localeCompare(b.title || 'Untitled'));
+  if (mode === 'newest') arr.sort((a, b) => b.id - a.id);
+  return arr.sort((a, b) => !!b.pinned - !!a.pinned);
+}
+sortSel.onchange = () => { localStorage.setItem('localpad.sort', sortSel.value); renderList(); };
+renderList();
+
+// Build 25: Focus mode
+const focusBtn = document.getElementById('focus');
+function setFocus(on) {
+  document.body.classList.toggle('focus', on);
+  focusBtn.textContent = on ? 'Exit focus' : 'Focus';
+  focusBtn.setAttribute('aria-pressed', String(on));
+  localStorage.setItem('localpad.focus', on ? '1' : '0');
+}
+focusBtn.onclick = () => setFocus(!document.body.classList.contains('focus'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('focus')) setFocus(false);
+});
+if (localStorage.getItem('localpad.focus') === '1') setFocus(true);
+
+// Build 26: Cursor position
+const cursorPos = document.getElementById('cursor');
+function updateCursor() {
+  const before = pad.value.slice(0, pad.selectionStart).split('\n');
+  cursorPos.textContent = `Ln ${before.length}, Col ${before[before.length - 1].length + 1}`;
+}
+['input', 'click', 'keyup', 'noteload'].forEach(ev => pad.addEventListener(ev, updateCursor));
+updateCursor();
+
+// Build 27: Auto-indent on Enter
+pad.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+  const start = pad.selectionStart;
+  const lineStart = pad.value.lastIndexOf('\n', start - 1) + 1;
+  const line = pad.value.slice(lineStart, start);
+  const indent = (line.match(/^[ \t]*/) || [''])[0];
+  const extra = /[{(:]$/.test(line.trimEnd()) ? '  ' : '';
+  if (!indent && !extra) return;
+  e.preventDefault();
+  pad.setRangeText('\n' + indent + extra, start, pad.selectionEnd, 'end');
+  pad.dispatchEvent(new Event('input'));
+});
+
+// Build 28: Toggle line comment (Ctrl+/)
+const COMMENT_TOKEN = { js: '//', json: '//', py: '#', sh: '#', sql: '--' };
+function toggleComment() {
+  const start = pad.selectionStart, end = pad.selectionEnd;
+  const lineStart = pad.value.lastIndexOf('\n', start - 1) + 1;
+  let lineEnd = pad.value.indexOf('\n', end);
+  if (lineEnd < 0) lineEnd = pad.value.length;
+  const lines = pad.value.slice(lineStart, lineEnd).split('\n');
+  const html = current.lang === 'html';
+  const token = COMMENT_TOKEN[current.lang] || '//';
+  const commented = lines.every(l => !l.trim() || (html ? /^\s*<!--.*-->\s*$/.test(l) : l.trimStart().startsWith(token)));
+  const out = lines.map(l => {
+    if (!l.trim()) return l;
+    if (html) return commented
+      ? l.replace(/^(\s*)<!--\s?/, '$1').replace(/\s?-->\s*$/, '')
+      : l.replace(/^(\s*)/, '$1<!-- ') + ' -->';
+    if (commented) {
+      const i = l.indexOf(token);
+      return l.slice(0, i) + l.slice(i + token.length).replace(/^ /, '');
+    }
+    return l.replace(/^(\s*)/, `$1${token} `);
+  }).join('\n');
+  pad.setRangeText(out, lineStart, lineEnd, 'select');
+  pad.dispatchEvent(new Event('input'));
+}
+pad.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); toggleComment(); }
+});
