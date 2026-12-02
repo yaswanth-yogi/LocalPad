@@ -171,3 +171,17 @@ function updateNet() {
 addEventListener('online', updateNet);
 addEventListener('offline', updateNet);
 updateNet();
+
+// Build 25: Focus mode
+const focusBtn = document.getElementById('focus');
+function setFocus(on) {
+  document.body.classList.toggle('focus', on);
+  focusBtn.textContent = on ? 'Exit focus' : 'Focus';
+  focusBtn.setAttribute('aria-pressed', String(on));
+  localStorage.setItem('localpad.focus', on ? '1' : '0');
+}
+focusBtn.onclick = () => setFocus(!document.body.classList.contains('focus'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('focus')) setFocus(false);
+});
+if (localStorage.getItem('localpad.focus') === '1') setFocus(true);

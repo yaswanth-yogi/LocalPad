@@ -40,3 +40,8 @@ body[data-theme=dark] #list li.active{color:#0f1419}
 #net{font-size:.8rem}
 #net.ok{color:#1a7f37}
 #net.off{color:#b42318}
+
+body.focus .top,body.focus .cards,body.focus main>h2,body.focus footer,body.focus .side{display:none}
+body.focus main{max-width:1200px}
+body.focus .app{grid-template-columns:1fr}
+body.focus #pad{min-height:75vh}
