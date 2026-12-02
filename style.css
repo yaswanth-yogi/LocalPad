@@ -37,6 +37,8 @@ body[data-theme=dark] #list li.active{color:#0f1419}
 
 #search{width:100%}
 
+#sort{width:100%}
+
 #net{font-size:.8rem}
 #net.ok{color:#1a7f37}
 #net.off{color:#b42318}

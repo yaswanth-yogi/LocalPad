@@ -38,7 +38,7 @@ const list = document.getElementById('list');
 function renderList() {
   list.innerHTML = '';
   const q = document.getElementById('search').value.toLowerCase();
-  [...notes].sort((a, b) => !!b.pinned - !!a.pinned).filter(n => (n.title + n.body).toLowerCase().includes(q)).forEach(n => {
+  sortedNotes().filter(n => (n.title + n.body).toLowerCase().includes(q)).forEach(n => {
     const li = document.createElement('li');
     li.textContent = (n.pinned ? '\u2605 ' : '') + (n.title || 'Untitled');
     if (n === current) li.className = 'active';
@@ -171,3 +171,17 @@ function updateNet() {
 addEventListener('online', updateNet);
 addEventListener('offline', updateNet);
 updateNet();
+
+// Build 24: Sort notes
+const sortSel = document.getElementById('sort');
+sortSel.value = localStorage.getItem('localpad.sort') || 'manual';
+function sortedNotes() {
+  const mode = document.getElementById('sort').value;
+  const arr = [...notes];
+  if (mode === 'edited') arr.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  if (mode === 'title') arr.sort((a, b) => (a.title || 'Untitled').localeCompare(b.title || 'Untitled'));
+  if (mode === 'newest') arr.sort((a, b) => b.id - a.id);
+  return arr.sort((a, b) => !!b.pinned - !!a.pinned);
+}
+sortSel.onchange = () => { localStorage.setItem('localpad.sort', sortSel.value); renderList(); };
+renderList();
