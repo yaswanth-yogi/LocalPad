@@ -171,3 +171,12 @@ function updateNet() {
 addEventListener('online', updateNet);
 addEventListener('offline', updateNet);
 updateNet();
+
+// Build 26: Cursor position
+const cursorPos = document.getElementById('cursor');
+function updateCursor() {
+  const before = pad.value.slice(0, pad.selectionStart).split('\n');
+  cursorPos.textContent = `Ln ${before.length}, Col ${before[before.length - 1].length + 1}`;
+}
+['input', 'click', 'keyup', 'noteload'].forEach(ev => pad.addEventListener(ev, updateCursor));
+updateCursor();
