@@ -171,3 +171,32 @@ function updateNet() {
 addEventListener('online', updateNet);
 addEventListener('offline', updateNet);
 updateNet();
+
+// Build 28: Toggle line comment (Ctrl+/)
+const COMMENT_TOKEN = { js: '//', json: '//', py: '#', sh: '#', sql: '--' };
+function toggleComment() {
+  const start = pad.selectionStart, end = pad.selectionEnd;
+  const lineStart = pad.value.lastIndexOf('\n', start - 1) + 1;
+  let lineEnd = pad.value.indexOf('\n', end);
+  if (lineEnd < 0) lineEnd = pad.value.length;
+  const lines = pad.value.slice(lineStart, lineEnd).split('\n');
+  const html = current.lang === 'html';
+  const token = COMMENT_TOKEN[current.lang] || '//';
+  const commented = lines.every(l => !l.trim() || (html ? /^\s*<!--.*-->\s*$/.test(l) : l.trimStart().startsWith(token)));
+  const out = lines.map(l => {
+    if (!l.trim()) return l;
+    if (html) return commented
+      ? l.replace(/^(\s*)<!--\s?/, '$1').replace(/\s?-->\s*$/, '')
+      : l.replace(/^(\s*)/, '$1<!-- ') + ' -->';
+    if (commented) {
+      const i = l.indexOf(token);
+      return l.slice(0, i) + l.slice(i + token.length).replace(/^ /, '');
+    }
+    return l.replace(/^(\s*)/, `$1${token} `);
+  }).join('\n');
+  pad.setRangeText(out, lineStart, lineEnd, 'select');
+  pad.dispatchEvent(new Event('input'));
+}
+pad.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); toggleComment(); }
+});
