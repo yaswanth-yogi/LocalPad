@@ -123,11 +123,29 @@ document.getElementById('exportAll').onclick = () =>
 // Build 17: Import notes from JSON
 const importFile = document.getElementById('importFile');
 document.getElementById('importBtn').onclick = () => importFile.click();
+const IMPORT_LANGS = ['text', 'js', 'py', 'sql', 'json', 'sh', 'html'];
+function sanitizeNote(item, index) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+  if (typeof item.title !== 'string' || typeof item.body !== 'string') return null;
+  const note = {
+    id: Number.isFinite(item.id) ? item.id : Date.now() + index,
+    title: item.title.slice(0, 200),
+    body: item.body
+  };
+  if (typeof item.lang === 'string' && IMPORT_LANGS.includes(item.lang)) note.lang = item.lang;
+  if (item.pinned === true) note.pinned = true;
+  if (Number.isFinite(item.updated)) note.updated = item.updated;
+  return note;
+}
 importFile.onchange = async () => {
   try {
     const data = JSON.parse(await importFile.files[0].text());
     if (!Array.isArray(data)) throw new Error('bad file');
-    notes = data.concat(notes); save(); openNote(notes[0]);
+    const cleaned = data.map(sanitizeNote).filter(Boolean);
+    if (!cleaned.length) throw new Error('no valid notes');
+    const skipped = data.length - cleaned.length;
+    notes = cleaned.concat(notes); save(); openNote(notes[0]);
+    if (skipped) alert(`Imported ${cleaned.length} note(s). Skipped ${skipped} invalid entr${skipped === 1 ? 'y' : 'ies'}.`);
   } catch { alert('This is not a valid LocalPad backup file.'); }
   importFile.value = '';
 };
