@@ -57,6 +57,30 @@ LocalPad/
 └── script.js     # notes, storage, and all features
 ```
 
+## Tests
+
+LocalPad has no build step, but the behavior is covered by a small test suite
+that loads `index.html` and `script.js` into a DOM and exercises each feature.
+
+```bash
+npm install
+npm test
+```
+
+The tests live in `tests/` and run in CI on every push and pull request.
+
+## Tests
+
+LocalPad has no build step, but its behavior is covered by a small test suite
+that loads `index.html` and `script.js` into a DOM and exercises each feature.
+
+```bash
+npm install
+npm test
+```
+
+The tests live in `tests/` and run in CI on every push and pull request.
+
 ## Privacy
 
 Everything is stored in your browser's localStorage. LocalPad makes no network requests and has no analytics. Clearing your browser data removes your notes, so use **Export all** to keep a backup.
